@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sơ đồ tư duy Bài 25 – 28: Chỉnh sửa ảnh với GIMP (Tin học 11 – KNTT)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --b25: #2563eb;
+    --b25-soft: #eff6ff;
+    --b25-border: #bfdbfe;
+    --b26: #0d9488;
+    --b26-soft: #f0fdfa;
+    --b26-border: #99f6e4;
+    --b27: #d97706;
+    --b27-soft: #fffbeb;
+    --b27-border: #fde68a;
+    --b28: #7c3aed;
+    --b28-soft: #f5f3ff;
+    --b28-border: #ddd6fe;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Header & Controls */
+  .topbar {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #312e81 100%);
+    color: #ffffff;
+    padding: 16px 24px;
+    box-shadow: 0 3px 14px rgba(15, 23, 42, 0.18);
+  }
+
+  .topbar-inner {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .badge {
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .topbar h1 {
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+  }
+
+  .topbar p {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  .toolbar {
+    max-width: 1380px;
+    margin: 14px auto;
+    padding: 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #1e293b;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn:hover {
+    border-color: #64748b;
+    background: #f1f5f9;
+  }
+
+  .btn.active-mode {
+    background: #1e3a8a;
+    color: #ffffff;
+    border-color: #1e3a8a;
+    box-shadow: 0 2px 8px rgba(30, 58, 138, 0.25);
+  }
+
+  .filter-pill {
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-pill.active[data-filter="all"] { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .filter-pill.active[data-filter="25"]  { background: var(--b25); color: #fff; border-color: var(--b25); }
+  .filter-pill.active[data-filter="26"]  { background: var(--b26); color: #fff; border-color: var(--b26); }
+  .filter-pill.active[data-filter="27"]  { background: var(--b27); color: #fff; border-color: var(--b27); }
+  .filter-pill.active[data-filter="28"]  { background: var(--b28); color: #fff; border-color: var(--b28); }
+
+  .search-box {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .search-box input {
+    padding: 7px 12px 7px 32px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    font-size: 13px;
+    width: 230px;
+    background: #ffffff;
+    color: var(--text);
+    outline: none;
+  }
+
+  .search-box input:focus {
+    border-color: var(--b25);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 10px;
+    font-size: 13px;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  /* Main Content Area */
+  .container {
+    max-width: 1380px;
+    margin: 0 auto 32px;
+    padding: 0 20px;
+  }
+
+  /* VIEW 1: RADIAL SVG MIND MAP */
+  .mindmap-wrapper {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mindmap-hint {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .svg-stage {
+    width: 100%;
+    overflow-x: auto;
+    background: radial-gradient(circle at center, #ffffff 0%, #f8fafc 100%);
+    padding: 10px;
+  }
+
+  svg#mindmapSvg {
+    display: block;
+    margin: 0 auto;
+    max-width: 100%;
+    height: auto;
+    user-select: none;
+  }
+
+  .mm-node {
+    cursor: pointer;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .mm-node:hover rect,
+  .mm-node:hover ellipse {
+    filter: brightness(0.97);
+    stroke-width: 2.5px;
+  }
+
+  .mm-dimmed {
+    opacity: 0.2;
+  }
+
+  .mm-highlighted rect {
+    stroke: #ef4444 !important;
+    stroke-width: 3px !important;
+  }
+
+  /* Detail Drawer below Mind Map */
+  .detail-strip {
+    border-top: 1px solid var(--border);
+    background: #f8fafc;
+    padding: 12px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13.5px;
+  }
+
+  .detail-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 12px;
+    color: #fff;
+    margin-right: 8px;
+  }
+
+  /* VIEW 2: STRUCTURED CARDS GRID */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+
+  @media (max-width: 960px) {
+    .cards-grid { grid-template-columns: 1fr; }
+  }
+
+  .lesson-card {
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .lesson-card.hidden-card {
+    display: none;
+  }
+
+  .card-head {
+    padding: 14px 18px;
+    color: #ffffff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-head h2 {
+    font-size: 16.5px;
+    font-weight: 700;
+  }
+
+  .card-head span {
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .b25-card .card-head { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+  .b26-card .card-head { background: linear-gradient(135deg, #0f766e, #0d9488); }
+  .b27-card .card-head { background: linear-gradient(135deg, #b45309, #d97706); }
+  .b28-card .card-head { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+
+  .card-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .branch-block {
+    border-radius: 11px;
+    padding: 11px 14px;
+    border-left: 4px solid #94a3b8;
+    background: #f8fafc;
+  }
+
+  .b25-card .branch-block { background: var(--b25-soft); border-left-color: var(--b25); }
+  .b26-card .branch-block { background: var(--b26-soft); border-left-color: var(--b26); }
+  .b27-card .branch-block { background: var(--b27-soft); border-left-color: var(--b27); }
+  .b28-card .branch-block { background: var(--b28-soft); border-left-color: var(--b28); }
+
+  .branch-title {
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 6px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .branch-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 13.3px;
+    color: #1e293b;
+  }
+
+  .branch-list li {
+    position: relative;
+    padding-left: 15px;
+  }
+
+  .branch-list li::before {
+    content: "•";
+    position: absolute;
+    left: 2px;
+    font-weight: 700;
+    color: #64748b;
+  }
+
+  kbd, code {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 1px 6px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  mark.hl {
+    background: #fef08a;
+    color: #854d0e;
+    padding: 0 3px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  /* Quick Reference Shortcut Table */
+  .ref-section {
+    margin-top: 20px;
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .ref-section h3 {
+    font-size: 15.5px;
+    margin-bottom: 10px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ref-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  .ref-table th, .ref-table td {
+    border: 1px solid var(--border);
+    padding: 8px 11px;
+    text-align: left;
+  }
+
+  .ref-table th {
+    background: #f1f5f9;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  /* Print Styles (A4 Landscape) */
+  @media print {
+    body { background: #fff; }
+    .toolbar, .mindmap-hint, .detail-strip, .no-print { display: none !important; }
+    .topbar {
+      background: #1e3a8a !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      padding: 10px 16px;
+    }
+    .container { max-width: 100%; padding: 8px; margin: 0; }
+    .mindmap-wrapper, .lesson-card, .ref-section {
+      box-shadow: none;
+      border: 1px solid #cbd5e1;
+      break-inside: avoid;
+    }
+  }
+.vnote{background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:13px;color:#78350f}
+.vnote b{color:#92400e}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div>
+      <div class="badges">
+        <span class="badge">TIN HỌC 11 – KẾT NỐI TRI THỨC VỚI CUỘC SỐNG</span>
+        <span class="badge">CHỦ ĐỀ 7 • CỤM CHỈNH SỬA ẢNH VỚI GIMP</span>
+        <span class="badge">BÀI 25 – BÀI 28</span>
+      </div>
+      <h1>Sơ đồ tư duy hệ thống kiến thức: Chỉnh sửa ảnh với GIMP (Bài 25 – 28)</h1>
+      <p>Tổng hợp đầy đủ khái niệm, công cụ, đường dẫn bảng chọn, phím tắt và quy trình thực hành theo đúng SGK Tin học 11</p>
+    </div>
+    <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="window.print()">🖨️ In / Xuất PDF A4</button>
+    </div>
+  </div>
+</header>
+
+<div class="toolbar no-print">
+  <div class="control-group">
+    <button class="btn active-mode" id="btnViewMap" onclick="switchView('map')">🧠 Sơ đồ tư duy nhánh (Mind Map)</button>
+    <button class="btn" id="btnViewCards" onclick="switchView('cards')">🗂️ Sơ đồ hệ thống 4 thẻ & Bảng lệnh</button>
+  </div>
+
+  <div class="control-group">
+    <button class="filter-pill active" data-filter="all" onclick="filterLesson('all', this)">Tất cả (Bài 25–28)</button>
+    <button class="filter-pill" data-filter="25" onclick="filterLesson('25', this)">Bài 25</button>
+    <button class="filter-pill" data-filter="26" onclick="filterLesson('26', this)">Bài 26</button>
+    <button class="filter-pill" data-filter="27" onclick="filterLesson('27', this)">Bài 27</button>
+    <button class="filter-pill" data-filter="28" onclick="filterLesson('28', this)">Bài 28</button>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">🔍</span>
+    <input type="text" id="searchInput" placeholder="Tìm nhanh lệnh, phím tắt..." oninput="handleSearch(this.value)" />
+  </div>
+</div>
+
+<main class="container">
+  <div class="vnote no-print">📌 <b>Phiên bản GIMP:</b> SGK minh hoạ bằng <b>GIMP 2.10.24</b> (giao diện Icon Theme Legacy). Từ <b>GIMP 3.x</b> giao diện có khác: ổ khoá lớp nằm trong menu nhỏ cạnh biểu tượng con mắt; các bộ lọc (kể cả trong menu Colors) là <i>non-destructive</i> – muốn kết quả “gộp ngay” như 2.10 hãy tích <b>Merge Filters</b> trong hộp thoại bộ lọc. Khi làm bài, nên cài <b>2.10.x</b> để khớp từng bước trong SGK.</div>
+  <!-- CHẾ ĐỘ 1: SƠ ĐỒ TƯ DUY NHÁNH SVG -->
+  <section id="viewMap" class="mindmap-wrapper">
+    <div class="mindmap-hint">
+      <span>💡 <strong>Mẹo sử dụng:</strong> Nháy vào từng nút nhánh trên sơ đồ để xem ghi chú giải thích nhanh bên dưới, hoặc lọc riêng từng bài ở thanh công cụ phía trên.</span>
+      <span id="zoomStatus">Tỉ lệ hiển thị: 100%</span>
+    </div>
+
+    <div class="svg-stage">
+      <svg id="mindmapSvg" viewBox="0 0 1340 860" width="1340" height="860" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="nodeShadow" x="-10%" y="-10%" width="120%" height="125%">
+            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.09"/>
+          </filter>
+          <linearGradient id="centerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#1e3a8a"/>
+            <stop offset="100%" stop-color="#312e81"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Background subtle grid -->
+        <rect x="0" y="0" width="1340" height="860" fill="transparent"/>
+
+        <!-- ================= CURVED BRANCH CONNECTORS ================= -->
+        <!-- Center (670, 430) to 4 Main Lesson Nodes -->
+        <!-- Bài 25 (Top-Left: 430, 215) -->
+        <path class="branch-line" data-lesson="25" d="M 555 405 C 495 360, 485 275, 435 225" fill="none" stroke="#2563eb" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Bài 26 (Bottom-Left: 430, 645) -->
+        <path class="branch-line" data-lesson="26" d="M 555 455 C 495 500, 485 585, 435 635" fill="none" stroke="#0d9488" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Bài 27 (Top-Right: 910, 215) -->
+        <path class="branch-line" data-lesson="27" d="M 785 405 C 845 360, 855 275, 905 225" fill="none" stroke="#d97706" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- Bài 28 (Bottom-Right: 910, 645) -->
+        <path class="branch-line" data-lesson="28" d="M 785 455 C 845 500, 855 585, 905 635" fill="none" stroke="#7c3aed" stroke-width="4.5" stroke-linecap="round"/>
+
+        <!-- Sub-connectors Bài 25 (from 345, 215 to x=255) -->
+        <path class="branch-line" data-lesson="25" d="M 335 198 C 295 160, 285 95, 255 82" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="25" d="M 335 208 C 295 195, 285 170, 255 166" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="25" d="M 335 222 C 295 235, 285 262, 255 264" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="25" d="M 335 232 C 295 275, 285 352, 255 362" fill="none" stroke="#60a5fa" stroke-width="2.5"/>
+
+        <!-- Sub-connectors Bài 26 (from 345, 645 to x=255) -->
+        <path class="branch-line" data-lesson="26" d="M 335 628 C 295 585, 285 505, 255 495" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="26" d="M 335 642 C 295 625, 285 595, 255 592" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="26" d="M 335 654 C 295 670, 285 692, 255 694" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="26" d="M 335 664 C 295 715, 285 775, 255 782" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+
+        <!-- Sub-connectors Bài 27 (from 995, 215 to x=1085) -->
+        <path class="branch-line" data-lesson="27" d="M 1005 198 C 1045 160, 1055 95, 1085 82" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="27" d="M 1005 208 C 1045 195, 1055 170, 1085 166" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="27" d="M 1005 222 C 1045 235, 1055 262, 1085 264" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="27" d="M 1005 232 C 1045 275, 1055 352, 1085 362" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
+
+        <!-- Sub-connectors Bài 28 (from 995, 645 to x=1085) -->
+        <path class="branch-line" data-lesson="28" d="M 1005 628 C 1045 585, 1055 505, 1085 495" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="28" d="M 1005 642 C 1045 625, 1055 595, 1085 592" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="28" d="M 1005 654 C 1045 670, 1055 692, 1085 694" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+        <path class="branch-line" data-lesson="28" d="M 1005 664 C 1045 715, 1055 775, 1085 782" fill="none" stroke="#a78bfa" stroke-width="2.5"/>
+
+        <!-- ================= CENTRAL NODE ================= -->
+        <g class="mm-node" data-lesson="all" data-title="Chủ đề 7: Chỉnh sửa ảnh với GIMP (Bài 25 – 28)" data-info="Trọng tâm mạch ICT Tin học 11 (Kết nối tri thức với cuộc sống): làm quen ảnh số & thao tác cơ bản (Bài 25), tinh chỉnh màu & vùng chọn (Bài 26), lớp ảnh & công cụ vẽ (Bài 27), tạo ảnh động GIF (Bài 28)." onclick="showNodeDetail(this)">
+          <rect x="545" y="375" width="250" height="110" rx="22" fill="url(#centerGrad)" stroke="#93c5fd" stroke-width="3" filter="url(#nodeShadow)"/>
+          <text x="670" y="408" text-anchor="middle" fill="#93c5fd" font-size="11.5" font-weight="700" letter-spacing="0.6">TIN HỌC 11 • CHỦ ĐỀ 7</text>
+          <text x="670" y="434" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">CHỈNH SỬA ẢNH</text>
+          <text x="670" y="456" text-anchor="middle" fill="#ffffff" font-size="17" font-weight="800">VỚI PHẦN MỀM GIMP</text>
+          <text x="670" y="475" text-anchor="middle" fill="#e0e7ff" font-size="11.5" font-weight="600">(Bài 25 • Bài 26 • Bài 27 • Bài 28)</text>
+        </g>
+
+        <!-- ================= NHÁNH 1: BÀI 25 (TOP-LEFT) ================= -->
+        <g class="mm-node" data-lesson="25" data-title="Bài 25: Phần mềm chỉnh sửa ảnh" data-info="Hiểu khái niệm ảnh bitmap, pixel, độ phân giải (dpi/ppi), giao diện một cửa sổ của GIMP và 4 thao tác cơ bản: thu phóng, đổi kích thước, xoay, cắt ảnh." onclick="showNodeDetail(this)">
+          <rect x="330" y="180" width="185" height="70" rx="14" fill="#2563eb" filter="url(#nodeShadow)"/>
+          <text x="422" y="205" text-anchor="middle" fill="#dbeafe" font-size="11" font-weight="700">BÀI 25</text>
+          <text x="422" y="224" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Phần mềm</text>
+          <text x="422" y="241" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">chỉnh sửa ảnh</text>
+        </g>
+
+        <!-- Subnodes Bài 25 -->
+        <g class="mm-node" data-lesson="25" data-title="25.1. Ảnh số & Độ phân giải" data-info="Ảnh đồ họa điểm (Bitmap) gồm các điểm ảnh (Pixel). Độ phân giải tính bằng dpi / ppi; ảnh in ấn thường dùng chuẩn 300 pixels/in." onclick="showNodeDetail(this)">
+          <rect x="18" y="46" width="238" height="68" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="67" fill="#1e40af" font-size="12.5" font-weight="700">1. Ảnh số & Độ phân giải</text>
+          <text x="30" y="85" fill="#1e293b" font-size="11.8">• Ảnh Bitmap tạo từ lưới Pixel</text>
+          <text x="30" y="102" fill="#1e293b" font-size="11.8">• Đơn vị dpi/ppi (in ấn: 300 ppi)</text>
+        </g>
+
+        <g class="mm-node" data-lesson="25" data-title="25.2. Giao diện GIMP" data-info="Chuyển sang chế độ một cửa sổ qua Windows → Single-window Mode. Gồm Hộp công cụ, Vùng làm việc, Bảng Layers, Brushes, Patterns, Gradients." onclick="showNodeDetail(this)">
+          <rect x="18" y="128" width="238" height="72" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="149" fill="#1e40af" font-size="12.5" font-weight="700">2. Giao diện phần mềm GIMP</text>
+          <text x="30" y="167" fill="#1e293b" font-size="11.8">• Windows → Single-window Mode</text>
+          <text x="30" y="184" fill="#1e293b" font-size="11.8">• Hộp công cụ, Layers, Brushes</text>
+        </g>
+
+        <g class="mm-node" data-lesson="25" data-title="25.3. Bốn thao tác chỉnh sửa cơ bản" data-info="Zoom (Ctrl + cuộn chuột); Đổi kích thước: Image → Scale Image; Xoay ảnh: Rotate (Shift+R, nhập góc Angle); Cắt ảnh: Crop (Shift+C, nhấn Enter)." onclick="showNodeDetail(this)">
+          <rect x="18" y="214" width="238" height="92" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="235" fill="#1e40af" font-size="12.5" font-weight="700">3. Thao tác chỉnh sửa cơ bản</text>
+          <text x="30" y="253" fill="#1e293b" font-size="11.8">• Phóng to/thu nhỏ: Zoom</text>
+          <text x="30" y="270" fill="#1e293b" font-size="11.8">• Đổi kích thước: Image → Scale Image</text>
+          <text x="30" y="287" fill="#1e293b" font-size="11.8">• Xoay: Rotate (Shift+R) | Cắt: Crop (Shift+C)</text>
+        </g>
+
+        <g class="mm-node" data-lesson="25" data-title="25.4. Lưu dự án & Xuất tệp ảnh" data-info="File → Save lưu tệp dự án gốc định dạng .xcf (giữ nguyên các lớp để sửa tiếp). File → Export xuất ra ảnh thành phẩm .jpg, .png." onclick="showNodeDetail(this)">
+          <rect x="18" y="320" width="238" height="72" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="341" fill="#1e40af" font-size="12.5" font-weight="700">4. Lưu dự án & Xuất tệp ảnh</text>
+          <text x="30" y="359" fill="#1e293b" font-size="11.8">• File → Save: tệp gốc .xcf (giữ lớp)</text>
+          <text x="30" y="376" fill="#1e293b" font-size="11.8">• File → Export: xuất .jpg, .png</text>
+        </g>
+
+        <!-- ================= NHÁNH 2: BÀI 26 (BOTTOM-LEFT) ================= -->
+        <g class="mm-node" data-lesson="26" data-title="Bài 26: Công cụ tinh chỉnh màu sắc và công cụ chọn" data-info="Gồm 3 lệnh tinh chỉnh màu trong bảng chọn Colors và 3 công cụ tạo vùng chọn cơ bản (Rectangle, Ellipse, Free Select) cùng phím tắt kết hợp." onclick="showNodeDetail(this)">
+          <rect x="330" y="610" width="185" height="74" rx="14" fill="#0d9488" filter="url(#nodeShadow)"/>
+          <text x="422" y="633" text-anchor="middle" fill="#ccfbf1" font-size="11" font-weight="700">BÀI 26</text>
+          <text x="422" y="652" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">Tinh chỉnh màu sắc</text>
+          <text x="422" y="669" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">& Công cụ chọn</text>
+        </g>
+
+        <!-- Subnodes Bài 26 -->
+        <g class="mm-node" data-lesson="26" data-title="26.1. Brightness-Contrast & Color Balance" data-info="Colors → Brightness-Contrast chỉnh độ sáng và độ tương phản (có Split view so sánh). Colors → Color Balance cân bằng màu theo 3 dải: Shadows, Midtones, Highlights." onclick="showNodeDetail(this)">
+          <rect x="18" y="454" width="238" height="82" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="475" fill="#115e59" font-size="12.5" font-weight="700">1. Độ sáng & Cân bằng màu</text>
+          <text x="30" y="493" fill="#1e293b" font-size="11.8">• Colors → Brightness-Contrast (Split view)</text>
+          <text x="30" y="510" fill="#1e293b" font-size="11.8">• Colors → Color Balance: Shadows,</text>
+          <text x="38" y="525" fill="#1e293b" font-size="11.8">Midtones, Highlights</text>
+        </g>
+
+        <g class="mm-node" data-lesson="26" data-title="26.2. Sắc độ – Độ bão hòa (Hue-Saturation)" data-info="Colors → Hue-Saturation điều chỉnh tông màu (Hue), độ tươi/bão hòa màu (Saturation) và độ sáng (Lightness) cho toàn ảnh hoặc từng dải màu." onclick="showNodeDetail(this)">
+          <rect x="18" y="550" width="238" height="74" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="571" fill="#115e59" font-size="12.5" font-weight="700">2. Sắc độ – Bão hòa màu</text>
+          <text x="30" y="589" fill="#1e293b" font-size="11.8">• Colors → Hue-Saturation</text>
+          <text x="30" y="606" fill="#1e293b" font-size="11.8">• Hue (sắc độ), Saturation, Lightness</text>
+        </g>
+
+        <g class="mm-node" data-lesson="26" data-title="26.3. Ba công cụ chọn cơ bản" data-info="SGK Bài 26 giới thiệu 3 công cụ chọn: Rectangle Select (R - chữ nhật), Ellipse Select (E - hình elip), Free Select (tự do)." onclick="showNodeDetail(this)">
+          <rect x="18" y="638" width="238" height="84" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="659" fill="#115e59" font-size="12.5" font-weight="700">3. Ba công cụ chọn cơ bản</text>
+          <text x="30" y="677" fill="#1e293b" font-size="11.8">• Rectangle Select (R): hình chữ nhật</text>
+          <text x="30" y="694" fill="#1e293b" font-size="11.8">• Ellipse Select (E): hình elip/tròn</text>
+          <text x="30" y="711" fill="#1e293b" font-size="11.8">• Free Select: chọn tự do/đa giác</text>
+        </g>
+
+        <g class="mm-node" data-lesson="26" data-title="26.4. Kết hợp vùng chọn" data-info="Cô lập phạm vi chỉnh sửa bằng vùng chọn: giữ phím Shift để cộng thêm vùng chọn mới; giữ phím Ctrl để trừ bớt khỏi vùng chọn hiện tại." onclick="showNodeDetail(this)">
+          <rect x="18" y="736" width="238" height="72" rx="10" fill="#f0fdfa" stroke="#5eead4" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="30" y="757" fill="#115e59" font-size="12.5" font-weight="700">4. Phím tắt kết hợp vùng chọn</text>
+          <text x="30" y="775" fill="#1e293b" font-size="11.8">• Giữ Shift: cộng thêm vùng chọn</text>
+          <text x="30" y="792" fill="#1e293b" font-size="11.8">• Giữ Ctrl: trừ bớt vùng chọn</text>
+        </g>
+
+        <!-- ================= NHÁNH 3: BÀI 27 (TOP-RIGHT) ================= -->
+        <g class="mm-node" data-lesson="27" data-title="Bài 27: Công cụ vẽ và một số ứng dụng" data-info="Quản lí lớp ảnh (Layer), 3 nhóm công cụ vẽ trong Tools → Paint Tools, thiết lập màu nổi/màu nền và cơ chế kênh Alpha." onclick="showNodeDetail(this)">
+          <rect x="825" y="180" width="185" height="70" rx="14" fill="#d97706" filter="url(#nodeShadow)"/>
+          <text x="917" y="205" text-anchor="middle" fill="#fef3c7" font-size="11" font-weight="700">BÀI 27</text>
+          <text x="917" y="224" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Công cụ vẽ &</text>
+          <text x="917" y="241" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Một số ứng dụng</text>
+        </g>
+
+        <!-- Subnodes Bài 27 -->
+        <g class="mm-node" data-lesson="27" data-title="27.1. Lớp ảnh (Layer)" data-info="Hộp thoại Layers ở góc dưới bên phải. Các lớp hiển thị theo thứ tự từ dưới lên trên; có biểu tượng con mắt (ẩn/hiện), Opacity (độ mờ đục) và Duplicate Layer." onclick="showNodeDetail(this)">
+          <rect x="1084" y="46" width="238" height="78" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="67" fill="#92400e" font-size="12.5" font-weight="700">1. Lớp ảnh (Layer)</text>
+          <text x="1096" y="85" fill="#1e293b" font-size="11.8">• Thứ tự hiển thị: từ dưới lên trên</text>
+          <text x="1096" y="102" fill="#1e293b" font-size="11.8">• Con mắt (ẩn/hiện), Opacity, Duplicate</text>
+        </g>
+
+        <g class="mm-node" data-lesson="27" data-title="27.2. Nhóm Vẽ thêm & Tẩy (Paint Tools)" data-info="Tools → Paint Tools: Nhóm Vẽ thêm gồm Paint Brush (cọ vẽ), Bucket Fill (tô đơn sắc), Gradient (tô chuyển sắc); Nhóm Tẩy gồm Eraser (xóa điểm ảnh)." onclick="showNodeDetail(this)">
+          <rect x="1084" y="138" width="238" height="82" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="159" fill="#92400e" font-size="12.5" font-weight="700">2. Nhóm Vẽ thêm & Tẩy</text>
+          <text x="1096" y="177" fill="#1e293b" font-size="11.8">• Vẽ thêm: Paint Brush, Bucket Fill,</text>
+          <text x="1104" y="193" fill="#1e293b" font-size="11.8">Gradient (tô chuyển sắc)</text>
+          <text x="1096" y="210" fill="#1e293b" font-size="11.8">• Tẩy: Eraser (xóa điểm ảnh)</text>
+        </g>
+
+        <g class="mm-node" data-lesson="27" data-title="27.3. Vẽ bằng vùng chọn: Clone & Healing" data-info="Đều giữ Ctrl nháy lấy mẫu vùng nguồn: Clone sao chép chính xác nguyên vẹn điểm ảnh; Healing kết hợp (hòa trộn) điểm ảnh vùng nguồn và vùng sửa cho mịn tự nhiên." onclick="showNodeDetail(this)">
+          <rect x="1084" y="234" width="238" height="82" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="255" fill="#92400e" font-size="12.5" font-weight="700">3. Vẽ bằng vùng chọn (Ctrl+nháy)</text>
+          <text x="1096" y="273" fill="#1e293b" font-size="11.8">• Clone: sao chép chính xác vùng nguồn</text>
+          <text x="1096" y="290" fill="#1e293b" font-size="11.8">• Healing: chấm sửa & hòa trộn mịn</text>
+        </g>
+
+        <g class="mm-node" data-lesson="27" data-title="27.4. Màu sắc & Kênh Alpha" data-info="Màu nổi (Foreground), màu nền (Background), Color Picker. Lớp có kênh Alpha (Add Alpha Channel) khi xóa bằng Eraser sẽ trong suốt; không có sẽ tô màu nền." onclick="showNodeDetail(this)">
+          <rect x="1084" y="330" width="238" height="82" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="351" fill="#92400e" font-size="12.5" font-weight="700">4. Màu sắc & Kênh Alpha</text>
+          <text x="1096" y="369" fill="#1e293b" font-size="11.8">• Foreground (nổi) / Background (nền)</text>
+          <text x="1096" y="386" fill="#1e293b" font-size="11.8">• Add Alpha Channel → xóa trong suốt</text>
+        </g>
+
+        <!-- ================= NHÁNH 4: BÀI 28 (BOTTOM-RIGHT) ================= -->
+        <g class="mm-node" data-lesson="28" data-title="Bài 28: Tạo ảnh động" data-info="Quản lí lớp cho ảnh động (Open as Layers, Lock, dây xích, Merge Down) và thiết lập xuất tệp .gif (Xms, Playback, Blend, As animation, Loop forever)." onclick="showNodeDetail(this)">
+          <rect x="825" y="610" width="185" height="74" rx="14" fill="#7c3aed" filter="url(#nodeShadow)"/>
+          <text x="917" y="635" text-anchor="middle" fill="#ede9fe" font-size="11" font-weight="700">BÀI 28</text>
+          <text x="917" y="655" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="700">Tạo ảnh động</text>
+          <text x="917" y="672" text-anchor="middle" fill="#ede9fe" font-size="11.5" font-weight="600">(GIF Animation)</text>
+        </g>
+
+        <!-- Subnodes Bài 28 -->
+        <g class="mm-node" data-lesson="28" data-title="28.1. Quản lí lớp ảnh" data-info="File → Open as Layers mở nhiều ảnh thành lớp; khóa lớp (Lock); liên kết cụm bằng dây xích; Merge Down gộp lớp đang chọn với lớp ngay dưới." onclick="showNodeDetail(this)">
+          <rect x="1084" y="454" width="238" height="90" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="475" fill="#5b21b6" font-size="12.5" font-weight="700">1. Quản lí lớp & Công cụ Bài 28</text>
+          <text x="1096" y="493" fill="#1e293b" font-size="11.8">• Open as Layers, Lock (khoá lớp)</text>
+          <text x="1096" y="510" fill="#1e293b" font-size="11.8">• Gom cụm (dây xích), Merge Down (gộp lớp)</text>
+          <text x="1096" y="527" fill="#1e293b" font-size="11.8">• Thực hành: Transform (Shift+T), Flip</text>
+        </g>
+
+        <g class="mm-node" data-lesson="28" data-title="28.2. Khung hình & Thời gian hiển thị" data-info="Mỗi lớp ảnh là 1 khung hình (Frame), chạy từ dưới lên trên. Đặt thời gian dừng bằng cú pháp (Xms) trong tên lớp (1000ms = 1 giây)." onclick="showNodeDetail(this)">
+          <rect x="1084" y="558" width="238" height="74" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="579" fill="#5b21b6" font-size="12.5" font-weight="700">2. Khung hình & Thời gian (Xms)</text>
+          <text x="1096" y="597" fill="#1e293b" font-size="11.8">• 1 Layer = 1 Frame (từ dưới lên trên)</text>
+          <text x="1096" y="614" fill="#1e293b" font-size="11.8">• Cú pháp tên lớp: Tên (Xms), 1s = 1000ms</text>
+        </g>
+
+        <g class="mm-node" data-lesson="28" data-title="28.3. Xem trước & Hiệu ứng Blend" data-info="Xem trước ảnh động: Filters → Animation → Playback. Tạo chuyển cảnh mượt mà giữa các lớp: Filters → Animation → Blend... (sinh các khung hình trung gian)." onclick="showNodeDetail(this)">
+          <rect x="1084" y="646" width="238" height="74" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="667" fill="#5b21b6" font-size="12.5" font-weight="700">3. Xem trước & Hiệu ứng Blend</text>
+          <text x="1096" y="685" fill="#1e293b" font-size="11.8">• Filters → Animation → Playback</text>
+          <text x="1096" y="702" fill="#1e293b" font-size="11.8">• Filters → Animation → Blend...</text>
+        </g>
+
+        <g class="mm-node" data-lesson="28" data-title="28.4. Xuất tệp ảnh động GIF" data-info="File → Export chọn đuôi .gif; tích As animation, Loop forever; nhập Delay (ms) cho khung chưa đặt thời gian." onclick="showNodeDetail(this)">
+          <rect x="1084" y="734" width="238" height="82" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.5" filter="url(#nodeShadow)"/>
+          <text x="1096" y="755" fill="#5b21b6" font-size="12.5" font-weight="700">4. Xuất tệp ảnh động (.gif)</text>
+          <text x="1096" y="773" fill="#1e293b" font-size="11.8">• File → Export As (.gif): As animation,</text>
+          <text x="1104" y="789" fill="#1e293b" font-size="11.8">Loop forever, Delay (ms)</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="detail-strip">
+      <div>
+        <span class="detail-badge" id="detailBadge" style="background:#1e3a8a;">TỔNG QUAN</span>
+        <strong id="detailTitle">Chủ đề 7: Chỉnh sửa ảnh với GIMP (Bài 25 – 28)</strong> —
+        <span id="detailDesc" style="color:var(--muted);">Nháy vào bất kỳ nhánh nào trên sơ đồ tư duy để xem tóm tắt chuẩn kiến thức SGK.</span>
+      </div>
+      <button class="btn no-print" onclick="resetHighlight()">↺ Đặt lại chọn nhánh</button>
+    </div>
+  </section>
+
+  <!-- CHẾ ĐỘ 2: SƠ ĐỒ HỆ THỐNG 4 THẺ & BẢNG TRA CỨU -->
+  <section id="viewCards" style="display:none;">
+    <div class="cards-grid" id="cardsGrid">
+      <!-- BÀI 25 -->
+      <article class="lesson-card b25-card searchable-card" data-lesson="25">
+        <div class="card-head">
+          <h2>Bài 25: Phần mềm chỉnh sửa ảnh</h2>
+          <span>SGK tr. 117–121</span>
+        </div>
+        <div class="card-body">
+          <div class="branch-block">
+            <div class="branch-title">1. Ảnh số, điểm ảnh & độ phân giải</div>
+            <ul class="branch-list">
+              <li><strong>Ảnh đồ họa điểm (Bitmap):</strong> được tạo thành từ lưới các điểm ảnh (<strong>Pixel</strong>).</li>
+              <li><strong>Độ phân giải:</strong> đo bằng <code>dpi</code> / <code>ppi</code> (số điểm ảnh trên mỗi inch); ảnh dùng để in ấn thường đặt chuẩn <strong>300 pixels/in</strong>.</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">2. Giao diện làm việc của GIMP</div>
+            <ul class="branch-list">
+              <li>Chuyển chế độ một cửa sổ: <code>Windows → Single-window Mode</code>.</li>
+              <li>Các thành phần chính: Hộp công cụ, Vùng làm việc trung tâm, Bảng quản lí lớp (<strong>Layers</strong>), Cọ vẽ (<strong>Brushes</strong>), Họa tiết (<strong>Patterns</strong>), Chuyển sắc (<strong>Gradients</strong>).</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">3. Bốn thao tác chỉnh sửa cơ bản & Lưu/Xuất</div>
+            <ul class="branch-list">
+              <li><strong>Thu phóng:</strong> Công cụ <strong>Zoom</strong>  hoặc giữ <kbd>Ctrl</kbd> + cuộn con lăn chuột.</li>
+              <li><strong>Thay đổi kích thước & độ phân giải:</strong> <code>Image → Scale Image</code>.</li>
+              <li><strong>Xoay ảnh:</strong> <strong>Rotate</strong> (<kbd>Shift</kbd> + <kbd>R</kbd>), nhập góc <code>Angle</code> → nhấn <strong>Rotate</strong>.</li>
+              <li><strong>Cắt ảnh:</strong> <strong>Crop</strong> (<kbd>Shift</kbd> + <kbd>C</kbd>), kéo chọn khung → nhấn <kbd>Enter</kbd>.</li>
+              <li><strong>Lưu & Xuất:</strong> <code>File → Save</code> lưu dự án gốc <code>.xcf</code> (giữ nguyên các lớp); <code>File → Export</code> xuất ảnh <code>.jpg</code>, <code>.png</code>.</li>
+            </ul>
+          </div>
+        <div class="branch-block"><div class="branch-title">4. Công thức & số liệu cần nhớ</div><ul class="branch-list"><li><strong>Kích thước in (inch) = số pixel ÷ dpi.</strong> VD: ảnh 1200 × 1800 px, 300 dpi → 4 × 6 inch (≈ 10 × 15 cm); in ở 400 dpi → 3 × 4,5 inch.</li><li>Số điểm ảnh: 2560 × 1920 = 4 915 200 ≈ 5 triệu → camera <strong>5 megapixel</strong>.</li><li>Cùng một ảnh, cùng cỡ giấy: dpi càng cao → ảnh in càng nhỏ nhưng càng mịn (SGK so sánh 72 / 300 / 600 dpi). Ảnh in thường ≥ 300 dpi.</li></ul></div>
+<div class="branch-block"><div class="branch-title">5. Giao diện GIMP – 5 vùng</div><ul class="branch-list"><li>① <strong>Thanh bảng chọn</strong> (lệnh mở, lưu tệp) • ② <strong>Bảng công cụ</strong> (di chuyển, sao chép, cắt, thêm chữ…) • ③ <strong>Hộp tuỳ chọn công cụ</strong> (thuộc tính công cụ đang dùng).</li><li>④ <strong>Vùng hiển thị ảnh</strong> (so sánh trước/sau bằng <strong>Split view</strong>) • ⑤ <strong>Các hộp chức năng</strong>: Brushes, Patterns, Gradients; dưới là Layer, Channels.</li><li>Tệp chính của GIMP: <code>.xcf</code> (lưu nhiều lớp, độ trong suốt…); vẫn làm việc được với bmp, jpeg, png.</li></ul></div>
+<div class="branch-block"><div class="branch-title">6. Các bước thực hành</div><ul class="branch-list"><li><strong>Scale Image</strong> (<code>Image → Scale Image</code>): đổi Width/Height hoặc X/Y resolution → nháy <strong>Scale</strong>. ⚠ Đổi <em>độ phân giải</em>: số pixel giữ nguyên; đổi <em>kích thước</em>: số pixel thay đổi.</li><li>VD ảnh 3120 × 3120 px: 72 dpi → 43,3 × 43,3 in; tăng 300 dpi → 10,4 × 10,4 in (vẫn 3120 px); giảm còn 5,2 × 5,2 in → 1560 × 1560 px.</li><li><strong>Crop</strong>: kéo chọn phần giữ lại (phần bị cắt mờ đi) → kéo viền để đổi khung, kéo bên trong để dời → <kbd>Enter</kbd> cắt, <kbd>Esc</kbd> bỏ chọn.</li><li><strong>Rotate</strong>: nhập <code>Angle</code> (VD 5.00) và tâm xoay, hoặc kéo thả; <strong>Reset</strong> để quay về ban đầu.</li><li><strong>Xuất JPG</strong>: <code>File → Export</code> → đặt tên, đường dẫn → <code>Select file type</code> → Export (2 lần). ⚠ <code>Save</code> chỉ lưu tệp <code>.xcf</code>.</li></ul></div>
+</div>
+      </article>
+
+      <!-- BÀI 26 -->
+      <article class="lesson-card b26-card searchable-card" data-lesson="26">
+        <div class="card-head">
+          <h2>Bài 26: Công cụ tinh chỉnh màu sắc & Công cụ chọn</h2>
+          <span>SGK tr. 122–126</span>
+        </div>
+        <div class="card-body">
+          <div class="branch-block">
+            <div class="branch-title">1. Nhóm lệnh tinh chỉnh màu sắc (Bảng chọn Colors)</div>
+            <ul class="branch-list">
+              <li><code>Colors → Brightness-Contrast</code>: chỉnh độ sáng (<strong>Brightness</strong>) và độ tương phản (<strong>Contrast</strong>); bật <strong>Split view</strong> để chia đôi khung hình so sánh trước/sau.</li>
+              <li><code>Colors → Color Balance</code>: cân bằng màu theo 3 dải sắc độ: vùng tối (<strong>Shadows</strong>), trung gian (<strong>Midtones</strong>) và vùng sáng (<strong>Highlights</strong>).</li>
+              <li><code>Colors → Hue-Saturation</code>: chỉnh tông màu (<strong>Hue</strong>), độ tươi/bão hòa (<strong>Saturation</strong>) và độ sáng (<strong>Lightness</strong>).</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">2. Ba công cụ chọn cơ bản</div>
+            <ul class="branch-list">
+              <li><strong>Rectangle Select</strong> (<kbd>R</kbd>): tạo vùng chọn hình chữ nhật hoặc hình vuông.</li>
+              <li><strong>Ellipse Select</strong> (<kbd>E</kbd>): tạo vùng chọn hình elip hoặc hình tròn.</li>
+              <li><strong>Free Select</strong> : tạo vùng chọn tự do (kết hợp vẽ tay và nối đỉnh đa giác).</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">3. Kết hợp nhiều vùng chọn</div>
+            <ul class="branch-list">
+              <li>Giữ phím <kbd>Shift</kbd> khi kéo chọn: <strong>cộng thêm</strong> vùng chọn mới vào vùng đã có.</li>
+              <li>Giữ phím <kbd>Ctrl</kbd> khi kéo chọn: <strong>trừ bớt</strong> vùng chọn mới khỏi vùng đã có.</li>
+            </ul>
+          </div>
+        <div class="branch-block"><div class="branch-title">4. Chi tiết 3 lệnh chỉnh màu</div><ul class="branch-list"><li><strong>Brightness-Contrast</strong>: giá trị Brightness càng lớn càng sáng; không hợp ảnh phức tạp → nút <em>Edit these Settings as Levels</em>. Dùng <strong>Preview</strong> xem trước, <strong>Reset</strong> bỏ thay đổi.</li><li><strong>Color Balance</strong>: chọn dải (Shadows/Midtones/Highlights) rồi chỉnh các kênh Cyan–Red, Magenta–Green, Yellow–Blue.</li><li><strong>Hue-Saturation</strong>: chọn 1 trong 6 màu (R, Y, G, C, B, M) hoặc <strong>Master</strong> (tất cả màu) → đổi <strong>Hue</strong> (tông màu), <strong>Lightness</strong> (độ sáng), <strong>Saturation</strong> (độ bão hoà).</li></ul></div>
+<div class="branch-block"><div class="branch-title">5. Vùng chọn – vai trò & phím bổ trợ</div><ul class="branch-list"><li><strong>Không có vùng chọn → lệnh áp dụng cho toàn bộ ảnh</strong>; có vùng chọn → chỉ tác động phần được chọn.</li><li><kbd>Alt</kbd>+<kbd>Ctrl</kbd> + kéo: <strong>cắt & dời</strong> vùng chọn • <kbd>Alt</kbd>+<kbd>Shift</kbd> + kéo: <strong>sao chép & dời</strong>.</li><li>Lưu thiết lập: nút <strong>+</strong> cạnh ô <em>Presets</em> → đặt tên → OK; lần sau chọn tên ở ô Presets.</li></ul></div>
+<div class="branch-block"><div class="branch-title">6. Các bước thực hành</div><ul class="branch-list"><li><strong>NV1 – ảnh bình minh</strong> (mờ, tông lạnh): <code>Colors → Brightness-Contrast</code>: Brightness <strong>42</strong>, Contrast <strong>59</strong> → <code>Color Balance</code> dải <strong>Midtones</strong>: Red <strong>3</strong>, Green <strong>−11</strong>, Blue <strong>10</strong>.</li><li><strong>NV2 – vườn hoa Tết</strong>: tăng sáng + tương phản toàn ảnh → <strong>Rectangle Select</strong> (<kbd>R</kbd>) chọn hoa thược dược → <code>Hue-Saturation</code> (màu Green: Lightness và Saturation = 16).</li><li>→ <strong>Free Select</strong> chọn hoa vi-ô-lét → <code>Color Balance</code> dải Midtones, kênh <strong>Blue</strong> cho hoa đậm hơn → OK (muốn tăng xanh lam thì sửa trên kênh Blue).</li></ul></div>
+</div>
+      </article>
+
+      <!-- BÀI 27 -->
+      <article class="lesson-card b27-card searchable-card" data-lesson="27">
+        <div class="card-head">
+          <h2>Bài 27: Công cụ vẽ và một số ứng dụng</h2>
+          <span>SGK tr. 128–132</span>
+        </div>
+        <div class="card-body">
+          <div class="branch-block">
+            <div class="branch-title">1. Lớp ảnh (Layer) & Kênh Alpha</div>
+            <ul class="branch-list">
+              <li>Hộp thoại <strong>Layers</strong> (góc dưới bên phải): các lớp xếp theo thứ tự hiển thị <strong>từ dưới lên trên</strong>.</li>
+              <li>Thao tác lớp: biểu tượng <strong>con mắt</strong> (ẩn/hiện), thanh trượt <strong>Opacity</strong> (độ mờ đục), <strong>Duplicate Layer</strong> (nhân đôi lớp dự phòng).</li>
+              <li><strong>Kênh Alpha:</strong> Nháy phải lớp → <code>Add Alpha Channel</code> để vùng bị xóa trở nên <strong>trong suốt</strong> (lưới ô caro); nếu chưa có kênh Alpha, vùng xóa sẽ tô bằng màu nền.</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">2. Ba nhóm công cụ vẽ (Tools → Paint Tools)</div>
+            <ul class="branch-list">
+              <li><strong>Nhóm Vẽ thêm:</strong> <strong>Paint Brush</strong> (cọ vẽ), <strong>Bucket Fill</strong> (tô màu đơn sắc), <strong>Gradient</strong> (tô màu chuyển sắc).</li>
+              <li><strong>Nhóm Tẩy:</strong> <strong>Eraser</strong> (xóa điểm ảnh trên lớp đang chọn hoặc vùng chọn).</li>
+              <li><strong>Nhóm Vẽ bằng vùng chọn</strong> (giữ <kbd>Ctrl</kbd> + nháy chọn nguồn): <strong>Clone</strong> (sao chép chính xác điểm ảnh) và <strong>Healing</strong> (chấm sửa, hòa trộn điểm ảnh cho mịn tự nhiên).</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">3. Thiết lập màu sắc</div>
+            <ul class="branch-list">
+              <li><strong>Foreground</strong> (màu nổi/màu vẽ), <strong>Background</strong> (màu nền) và công cụ chấm lấy mẫu màu <strong>Color Picker</strong>.</li>
+            </ul>
+          </div>
+        <div class="branch-block"><div class="branch-title">4. Bảng công cụ vẽ – ghi nhớ</div><ul class="branch-list"><li><strong>Paint Brush</strong>: chọn kiểu cọ ở hộp Brushes • <strong>Bucket Fill</strong>: tô vùng chọn bằng màu nổi (đổi ở <em>Fill Type</em>, <em>Affected</em>) • <strong>Gradient</strong>: mặc định chuyển từ màu nổi sang màu nền.</li><li><strong>Eraser</strong>: lớp <em>không</em> có alpha → chỗ xoá thành màu nền; lớp <em>có</em> alpha → trong suốt (lưới ô vuông xám–đen).</li><li><strong>Clone</strong> = sao chép <em>chính xác</em> vùng nguồn • <strong>Healing</strong> = sao chép rồi <em>hoà trộn</em> với điểm ảnh cần sửa (dễ lem màu ở chỗ giao nhau). Cả hai dùng sửa nhược điểm hoặc lấp vùng đã cắt.</li></ul></div>
+<div class="branch-block"><div class="branch-title">5. Kênh alpha & màu nổi/màu nền</div><ul class="branch-list"><li>Điểm ảnh có 3 kênh <strong>R, G, B</strong> + kênh <strong>alpha</strong>. Có alpha: điểm ảnh trong suốt như tấm kính; không alpha: lớp như tờ giấy, không nhìn thấy lớp dưới. Mặc định chỉ lớp dưới cùng không có alpha.</li><li>Thêm/xoá alpha: nháy phải lớp → <code>Add Alpha Channel</code> / <code>Remove Alpha Channel</code>.</li><li><strong>Màu nổi</strong> = màu dùng cho công cụ vẽ; <strong>màu nền</strong> = màu giấy vẽ. Chọn màu: nháy ô màu → chọn dải màu → chọn màu; hoặc dùng <strong>Color Picker</strong> lấy từ một điểm ảnh.</li></ul></div>
+<div class="branch-block"><div class="branch-title">6. Các bước thực hành</div><ul class="branch-list"><li><strong>NV1 – xoá dây điện (Healing)</strong>: chọn cọ đầu tròn, độ lớn <strong>300</strong> → giữ <kbd>Ctrl</kbd> + nháy vùng trời xanh (vùng nguồn) → giữ & di chuột lên dây điện.</li><li><strong>Xoá gạch đen (Clone)</strong>: làm tương tự; sát lá cây giảm độ lớn cọ còn <strong>10</strong>. Dùng Clone vì nền trời cần xanh hoàn toàn, Healing sẽ làm viền bị nhoè.</li><li><strong>NV2 – thay nền trời</strong>: <em>Duplicate layer</em> → đặt tên <code>phong_canh</code> → <em>Add Alpha Channel</em> → <strong>Free Select</strong> chọn bầu trời → <code>Edit → Clear</code> → dùng <strong>Eraser</strong> dọn phần sót.</li><li>→ nháy phải lớp dưới cùng → <em>New Layer</em> <code>bau_troi</code> (nằm dưới phong_canh) → màu nổi <code>4b9dde</code>, màu nền <code>c1e6fb</code> (ô HTML notation) → <strong>Gradient</strong>, kiểu <em>FB to BG (RGB)</em> → kéo từ sát mép trên xuống dưới → bật lại lớp phong_canh.</li></ul></div>
+</div>
+      </article>
+
+      <!-- BÀI 28 -->
+      <article class="lesson-card b28-card searchable-card" data-lesson="28">
+        <div class="card-head">
+          <h2>Bài 28: Tạo ảnh động</h2>
+          <span>SGK tr. 133–136</span>
+        </div>
+        <div class="card-body">
+          <div class="branch-block">
+            <div class="branch-title">1. Quản lí lớp ảnh & Công cụ thực hành Bài 28</div>
+            <ul class="branch-list">
+              <li>Mở nhiều ảnh thành các lớp: <code>File → Open as Layers</code>.</li>
+              <li><strong>Khóa lớp (Lock):</strong> khóa điểm ảnh, vị trí hoặc kênh alpha để tránh sửa nhầm.</li>
+              <li><strong>Liên kết & Gộp lớp:</strong> gom nhóm bằng <strong>biểu tượng dây xích</strong>; gộp lớp đang chọn với lớp ngay bên dưới bằng <strong>Merge Down</strong>.</li>
+              <li>Công cụ hỗ trợ thực hành: <strong>Unified Transform Tool</strong> (<kbd>Shift</kbd> + <kbd>T</kbd>), <strong>Flip</strong> (lật đối xứng).</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">2. Thiết lập khung hình & Hiệu ứng động</div>
+            <ul class="branch-list">
+              <li>Mỗi lớp ảnh là một <strong>khung hình (Frame)</strong>, trình chiếu theo thứ tự <strong>từ dưới lên trên</strong>.</li>
+              <li>Đặt thời gian dừng riêng cho từng lớp bằng cú pháp <code>(Xms)</code> trong tên lớp (ví dụ: <code>Khung_1 (500ms)</code>, với 1000ms = 1 giây).</li>
+              <li>Xem trước: <code>Filters → Animation → Playback</code>.</li>
+              <li>Tạo chuyển cảnh mờ dần: <code>Filters → Animation → Blend...</code> (tạo các khung hình trung gian).</li>
+            </ul>
+          </div>
+          <div class="branch-block">
+            <div class="branch-title">3. Xuất tệp ảnh động (.gif)</div>
+            <ul class="branch-list">
+              <li><code>File → Export</code> (đặt đuôi <code>.gif</code>) → tích chọn <strong>As animation</strong>, <strong>Loop forever</strong>, nhập thời gian trễ <strong>Delay</strong>; nếu ảnh lớn hơn khung → nháy <strong>Crop</strong> khi có thông báo.</li>
+            </ul>
+          </div>
+        <div class="branch-block"><div class="branch-title">4. Khung hình, thời gian & hiệu ứng</div><ul class="branch-list"><li>Mỗi lớp = 1 khung hình, chạy từ dưới lên. Thời gian ghi trong tên lớp: <code>Frame 1 (1000ms)</code> = 1 giây; khung <em>không</em> ghi ms dùng giá trị <strong>Delay between frames where unspecified</strong>.</li><li>Khoá lớp có 3 thuộc tính: <em>điểm ảnh</em>, <em>vị trí & kích thước</em>, <em>kênh alpha</em>. Gom cụm: nháy ô dây xích bên trái các lớp cần làm cùng lúc.</li><li><strong>Blend</strong> (Filters → Animation): chuyển mờ dần giữa các lớp; cần <strong>≥ 3 lớp</strong>, lớp dưới cùng là lớp nền; số khung trung gian đặt ở ô <em>Intermediate frames</em>.</li></ul></div>
+<div class="branch-block"><div class="branch-title">5. Xuất GIF – ba mục cần chú ý</div><ul class="branch-list"><li><code>File → Export As</code> → tên có đuôi <code>.gif</code> → Export. Tích <strong>As animation</strong> (tạo ảnh động).</li><li>Tích <strong>Loop forever</strong> để ảnh lặp lại; <em>không</em> tích → chỉ chạy một lần rồi dừng. Ô màu xanh = Delay (ms) cho khung chưa đặt thời gian.</li><li>⚠ Nếu có lớp lớn hơn khung hình, GIMP báo <em>“…contains layers which extend beyond the actual borders of the image”</em> → nháy <strong>Crop</strong> để cắt cho vừa khung.</li></ul></div>
+<div class="branch-block"><div class="branch-title">6. Các bước thực hành</div><ul class="branch-list"><li><strong>NV1 – hình tròn từ các nét</strong>: <code>File → New</code> 500 × 500 → tô trắng (<kbd>Shift</kbd>+<kbd>B</kbd>) → New Layer <code>Layer 1</code> → màu nổi <code>dcdcdc</code>, nền <code>7f7f7f</code>.</li><li>→ <strong>Rectangle Select</strong>: tích <em>Rounded corners</em>, Radius 30; Position <strong>235, 0</strong>; Size <strong>30, 90</strong> → tô <kbd>Shift</kbd>+<kbd>B</kbd>.</li><li>→ Duplicate layer → <strong>Flip</strong> (Vertical) → Merge Down → Duplicate layer → <strong>Unified Transform</strong> (<kbd>Shift</kbd>+<kbd>T</kbd>) xoay 45° → Merge Down → lặp lại với 90° để đủ 8 nét.</li><li><strong>NV2 – ảnh động “đang chờ”</strong>: Duplicate Layer 1 → chọn một nét và tô đổi màu nét đó → nhân đôi, kéo bản mới lên trên cùng, đổi màu nét kế tiếp (theo chiều kim đồng hồ) → lặp để có <strong>8 ảnh</strong> xếp từ dưới lên.</li><li>→ Xoá <code>Layer 1</code> → <code>File → Export As</code> → <code>Waiting.gif</code> → Export. Xem thử: <code>Filters → Animation → Playback</code> (nút tam giác).</li></ul></div>
+</div>
+      </article>
+    </div>
+
+    <!-- Bảng tổng hợp phím tắt & đường dẫn menu -->
+    <div class="ref-section">
+      <h3>⚡ Bảng tra cứu nhanh Phím tắt & Đường dẫn Menu trọng tâm (Bài 25 – 28)</h3>
+      <table class="ref-table">
+        <thead>
+          <tr>
+            <th style="width:95px;">Bài</th>
+            <th style="width:220px;">Công cụ / Chức năng</th>
+            <th style="width:240px;">Phím tắt / Đường dẫn Menu</th>
+            <th>Công dụng chính</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-lesson="25">
+            <td><span class="tag-pill" style="background:var(--b25);">Bài 25</span></td>
+            <td><strong>Scale Image</strong></td>
+            <td><code>Image → Scale Image</code></td>
+            <td>Thay đổi kích thước (Width/Height) và độ phân giải (300 pixels/in).</td>
+          </tr>
+          <tr data-lesson="25">
+            <td><span class="tag-pill" style="background:var(--b25);">Bài 25</span></td>
+            <td><strong>Rotate / Crop</strong></td>
+            <td><kbd>Shift</kbd>+<kbd>R</kbd> / <kbd>Shift</kbd>+<kbd>C</kbd></td>
+            <td>Xoay ảnh theo góc nghiêng / Cắt bỏ phần thừa ngoài khung chọn (<kbd>Enter</kbd>).</td>
+          </tr>
+          <tr data-lesson="26">
+            <td><span class="tag-pill" style="background:var(--b26);">Bài 26</span></td>
+            <td><strong>Tinh chỉnh màu sắc</strong></td>
+            <td><code>Colors → Brightness-Contrast / Color Balance / Hue-Saturation</code></td>
+            <td>Chỉnh sáng – tương phản, cân bằng màu 3 dải sáng, chỉnh sắc độ & độ bão hòa.</td>
+          </tr>
+          <tr data-lesson="26">
+            <td><span class="tag-pill" style="background:var(--b26);">Bài 26</span></td>
+            <td><strong>3 Công cụ chọn cơ bản</strong></td>
+            <td><kbd>R</kbd> (Rectangle), <kbd>E</kbd> (Ellipse), Free Select (không có phím tắt trong SGK)</td>
+            <td>Khoanh vùng chọn chữ nhật, elip hoặc tự do; giữ <kbd>Shift</kbd> cộng, <kbd>Ctrl</kbd> trừ.</td>
+          </tr>
+          <tr data-lesson="27">
+            <td><span class="tag-pill" style="background:var(--b27);">Bài 27</span></td>
+            <td><strong>Nhóm công cụ vẽ</strong></td>
+            <td><code>Tools → Paint Tools</code></td>
+            <td>Vẽ thêm (Paint Brush, Bucket Fill, Gradient), Tẩy (Eraser), Chấm sửa (Clone, Healing).</td>
+          </tr>
+          <tr data-lesson="27">
+            <td><span class="tag-pill" style="background:var(--b27);">Bài 27</span></td>
+            <td><strong>Add Alpha Channel</strong></td>
+            <td>Nháy phải lớp → <code>Add Alpha Channel</code></td>
+            <td>Thêm kênh trong suốt để khi tẩy xóa bằng Eraser không bị tô đè màu nền.</td>
+          </tr>
+          <tr data-lesson="28">
+            <td><span class="tag-pill" style="background:var(--b28);">Bài 28</span></td>
+            <td><strong>Unified Transform / Flip</strong></td>
+            <td><kbd>Shift</kbd>+<kbd>T</kbd> / công cụ Flip</td>
+            <td>Xoay/biến đổi một lớp theo góc (vẽ hình tròn từ các nét) / Lật đối xứng lớp.</td>
+          </tr>
+          <tr data-lesson="28">
+            <td><span class="tag-pill" style="background:var(--b28);">Bài 28</span></td>
+            <td><strong>Playback / Blend / Xuất GIF</strong></td>
+            <td><code>Filters → Animation → Playback / Blend...</code></td>
+            <td>Xem thử ảnh động, tạo khung hình chuyển mờ và xuất <code>.gif</code> (As animation, Loop forever).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  var currentView = 'map';
+  var currentFilter = 'all';
+
+  var lessonColors = {
+    'all': '#1e3a8a',
+    '25': '#2563eb',
+    '26': '#0d9488',
+    '27': '#d97706',
+    '28': '#7c3aed'
+  };
+
+  function switchView(mode) {
+    currentView = mode;
+    document.getElementById('viewMap').style.display = (mode === 'map') ? 'block' : 'none';
+    document.getElementById('viewCards').style.display = (mode === 'cards') ? 'block' : 'none';
+    document.getElementById('btnViewMap').classList.toggle('active-mode', mode === 'map');
+    document.getElementById('btnViewCards').classList.toggle('active-mode', mode === 'cards');
+  }
+
+  function filterLesson(lessonId, btn) {
+    currentFilter = lessonId;
+    document.querySelectorAll('.filter-pill').forEach(function(p) {
+      p.classList.remove('active');
+    });
+    if (btn) btn.classList.add('active');
+
+    // Update SVG mind map nodes & lines
+    document.querySelectorAll('#mindmapSvg .mm-node').forEach(function(node) {
+      var l = node.getAttribute('data-lesson');
+      if (lessonId === 'all' || l === 'all' || l === lessonId) {
+        node.classList.remove('mm-dimmed');
+      } else {
+        node.classList.add('mm-dimmed');
+      }
+    });
+
+    document.querySelectorAll('#mindmapSvg .branch-line').forEach(function(line) {
+      var l = line.getAttribute('data-lesson');
+      if (lessonId === 'all' || l === lessonId) {
+        line.classList.remove('mm-dimmed');
+      } else {
+        line.classList.add('mm-dimmed');
+      }
+    });
+
+    // Update Cards & Table rows
+    document.querySelectorAll('.searchable-card').forEach(function(card) {
+      var l = card.getAttribute('data-lesson');
+      card.classList.toggle('hidden-card', lessonId !== 'all' && l !== lessonId);
+    });
+
+    document.querySelectorAll('.ref-table tbody tr').forEach(function(row) {
+      var l = row.getAttribute('data-lesson');
+      row.style.display = (lessonId === 'all' || l === lessonId) ? '' : 'none';
+    });
+  }
+
+  function showNodeDetail(el) {
+    var lesson = el.getAttribute('data-lesson') || 'all';
+    var title = el.getAttribute('data-title') || '';
+    var info = el.getAttribute('data-info') || '';
+
+    document.querySelectorAll('#mindmapSvg .mm-node').forEach(function(n) {
+      n.classList.remove('mm-highlighted');
+    });
+    el.classList.add('mm-highlighted');
+
+    var badge = document.getElementById('detailBadge');
+    badge.style.background = lessonColors[lesson] || '#1e3a8a';
+    badge.textContent = (lesson === 'all') ? 'TỔNG QUAN' : ('BÀI ' + lesson);
+    document.getElementById('detailTitle').textContent = title;
+    document.getElementById('detailDesc').textContent = info;
+  }
+
+  function resetHighlight() {
+    document.querySelectorAll('#mindmapSvg .mm-node').forEach(function(n) {
+      n.classList.remove('mm-highlighted');
+      n.classList.remove('mm-dimmed');
+    });
+    document.querySelectorAll('#mindmapSvg .branch-line').forEach(function(l) {
+      l.classList.remove('mm-dimmed');
+    });
+    document.getElementById('searchInput').value = '';
+    filterLesson('all', document.querySelector('.filter-pill[data-filter="all"]'));
+    var badge = document.getElementById('detailBadge');
+    badge.style.background = '#1e3a8a';
+    badge.textContent = 'TỔNG QUAN';
+    document.getElementById('detailTitle').textContent = 'Chủ đề 7: Chỉnh sửa ảnh với GIMP (Bài 25 – 28)';
+    document.getElementById('detailDesc').textContent = 'Nháy vào bất kỳ nhánh nào trên sơ đồ tư duy để xem tóm tắt chuẩn kiến thức SGK.';
+  }
+
+  function handleSearch(query) {
+    var q = query.trim().toLowerCase();
+
+    // Highlight in SVG nodes
+    document.querySelectorAll('#mindmapSvg .mm-node').forEach(function(node) {
+      node.classList.remove('mm-highlighted');
+      if (!q) {
+        if (currentFilter === 'all' || node.getAttribute('data-lesson') === 'all' || node.getAttribute('data-lesson') === currentFilter) {
+          node.classList.remove('mm-dimmed');
+        }
+        return;
+      }
+      var fullText = (
+        (node.getAttribute('data-title') || '') + ' ' +
+        (node.getAttribute('data-info') || '') + ' ' +
+        node.textContent
+      ).toLowerCase();
+
+      if (fullText.indexOf(q) !== -1) {
+        node.classList.remove('mm-dimmed');
+        node.classList.add('mm-highlighted');
+      } else {
+        node.classList.add('mm-dimmed');
+      }
+    });
+
+    // Filter cards & table rows in View 2
+    document.querySelectorAll('.searchable-card').forEach(function(card) {
+      var l = card.getAttribute('data-lesson');
+      var passFilter = (currentFilter === 'all' || l === currentFilter);
+      var passSearch = !q || card.textContent.toLowerCase().indexOf(q) !== -1;
+      card.classList.toggle('hidden-card', !(passFilter && passSearch));
+    });
+
+    document.querySelectorAll('.ref-table tbody tr').forEach(function(row) {
+      var l = row.getAttribute('data-lesson');
+      var passFilter = (currentFilter === 'all' || l === currentFilter);
+      var passSearch = !q || row.textContent.toLowerCase().indexOf(q) !== -1;
+      row.style.display = (passFilter && passSearch) ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>
